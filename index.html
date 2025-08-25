@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SVG Drawing Tool</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    .container {
+      border: 1px solid #333;
+      padding: 10px;
+    }
+    svg {
+      border: 1px solid #333;
+      background-color: #f9f9f9;
+      width: 100%;
+      height: 400px;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>SVG Drawing Tool</h2>
+    <svg id="drawingArea"></svg>
+  </div>
+
+  <script>
+    const svg = document.getElementById("drawingArea");
+    let isDrawing = false;
+    let currentPath = null;
+
+    // Mouse Down: Start Drawing
+    svg.addEventListener("mousedown", (e) => {
+      isDrawing = true;
+      const { x, y } = getMousePosition(e);
+      currentPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      currentPath.setAttribute("stroke", "blue");
+      currentPath.setAttribute("stroke-width", "2");
+      currentPath.setAttribute("fill", "none");
+      currentPath.setAttribute("d", `M ${x} ${y}`);
+      svg.appendChild(currentPath);
+    });
+
+    // Mouse Move: Draw Path
+    svg.addEventListener("mousemove", (e) => {
+      if (!isDrawing) return;
+      const { x, y } = getMousePosition(e);
+      const d = currentPath.getAttribute("d");
+      currentPath.setAttribute("d", `${d} L ${x} ${y}`);
+    });
+
+    // Mouse Up: Stop Drawing
+    svg.addEventListener("mouseup", () => {
+      isDrawing = false;
+      currentPath = null;
+    });
+
+    // Mouse Leave: Cancel Drawing if cursor exits
+    svg.addEventListener("mouseleave", () => {
+      isDrawing = false;
+      currentPath = null;
+    });
+
+    // Utility: Get mouse position relative to SVG
+    function getMousePosition(event) {
+      const rect = svg.getBoundingClientRect();
+      return {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top
+      };
+    }
+  </script>
+</body>
+</html>
